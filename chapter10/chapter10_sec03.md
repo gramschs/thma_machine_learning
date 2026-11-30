@@ -83,9 +83,6 @@ Der Baum ordnet 86 % der Testdrucke richtig ein. Das klingt ordentlich. Bevor
 wir uns darüber freuen, zählen wir, wie oft jede Klasse in den Testdaten
 vorkommt.
 
-<!-- Code-Along-Lücke: `y_test.value_counts()` ersetzen durch
-`# TODO: ???  (zählen, wie oft jede Klasse in den Testdaten vorkommt)` -->
-
 ```{code-cell} python
 y_test.value_counts()
 ```
@@ -102,11 +99,6 @@ und prognostizierter Klasse, wie viele Datenpunkte dort landen. Scikit-Learn
 berechnet sie mit der Funktion `confusion_matrix()` aus dem Modul
 `sklearn.metrics`. Als erstes Argument übergeben wir die tatsächlichen Klassen,
 als zweites die Prognosen.
-
-<!-- Code-Along-Lücke: `konfusionsmatrix = confusion_matrix(y_test, y_prognose)`
-ersetzen durch `konfusionsmatrix = # TODO: ???  (Konfusionsmatrix berechnen,
-zuerst die tatsächlichen Klassen, dann die Prognosen)`. Die Reihenfolge der
-Argumente ist der Stolperstein, vertauscht kippt die Matrix. -->
 
 ```{code-cell} python
 from sklearn.metrics import confusion_matrix
@@ -293,10 +285,6 @@ Funktionen `precision_score()`, `recall_score()` und `f1_score()` aus dem Modul
 positive Klasse verwendet Scikit-Learn die 1. Deshalb haben wir den Fehldruck
 mit 1 kodiert.
 
-<!-- Code-Along-Lücke: `recall_test = recall_score(y_test, y_prognose_gewichtet)`
-ersetzen durch `recall_test = # TODO: ???  (Recall des gewichteten Baums
-berechnen)`. -->
-
 ```{code-cell} python
 from sklearn.metrics import precision_score, recall_score, f1_score
 
@@ -453,10 +441,6 @@ $$
 Scikit-Learn berechnet ihn mit der Funktion `mean_absolute_error()` aus dem
 Modul `sklearn.metrics`. Wie bei der Konfusionsmatrix übergeben wir zuerst die
 tatsächlichen Werte und dann die Prognosen.
-
-<!-- Code-Along-Lücke: `mae_test = mean_absolute_error(y_test, y_prognose)`
-ersetzen durch `mae_test = # TODO: ???  (mittleren absoluten Fehler auf den
-Testdaten berechnen)`. -->
 
 ```{code-cell} python
 from sklearn.metrics import mean_absolute_error

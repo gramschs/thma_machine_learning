@@ -2,8 +2,8 @@
 
 Verfasst von Simone Gramsch // Powered by [Jupyter Book](https://jupyterbook.org/)
 
-<!-- markdownlint-disable -->
+% <!-- markdownlint-disable -->
 ## Inhaltsverzeichnis
 ```{tableofcontents}
 ```
-<!-- markdownlint-enable -->
+% <!-- markdownlint-enable -->
