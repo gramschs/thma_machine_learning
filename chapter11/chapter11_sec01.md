@@ -4,6 +4,8 @@ kernelspec:
   language: python
   name: python3
 downloads:
+  - file: ../notebooks/chapter11/chapter11_sec01.ipynb
+    title: chapter11_sec01.ipynb
   - file: chapter11_sec01.md
     title: chapter11_sec01.md
 ---

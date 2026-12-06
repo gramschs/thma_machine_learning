@@ -75,7 +75,7 @@ project:
         - file: chapter10/chapter10_sec01.md
         - file: chapter10/chapter10_sec02.md
         - file: chapter10/chapter10_sec03.md
-#        - file: chapter10/chapter10_sec04.md
+        - file: chapter10/chapter10_sec04.md
     - title: 11. Neuronale Netze
       children:
         - file: chapter11/chapter11_sec01.md

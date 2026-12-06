@@ -4,559 +4,426 @@ kernelspec:
   language: python
   name: python3
 downloads:
-  - file: diamonds_DE.csv
-    title: diamonds_DE.csv
+  - file: ../notebooks/chapter11/chapter11_sec04.ipynb
+    title: chapter11_sec04.ipynb
+  - file: pinguine.csv
+    title: pinguine.csv
+  - file: beton_DE.csv
+    title: beton_DE.csv
   - file: chapter11_sec04.md
     title: chapter11_sec04.md
 ---
 
 # 11.4 Übungen
 
-```{admonition} Warnung
-:class: warning
-Dieses Kapitel befindet sich derzeit im Umbau und wird rechtzeitig vor der
-Vorlesung im WiSe 2026/27 zur Verfügung stehen.
-```
+Diese Aufgaben sind für das Selbststudium zuhause gedacht und wiederholen den
+Stoff der Kapitel 11.1 bis 11.3. Rechnen Sie mit gut einer Stunde
+Bearbeitungszeit. Die Übung besteht aus zwei Projekten mit bekannten
+Datensätzen. In Projekt 11.1 trainieren Sie ein neuronales Netz, das das
+Geschlecht von Pinguinen vorhersagt, und erleben, wie wichtig das Skalieren
+ist. In Projekt 11.2 tritt ein neuronales Netz beim Beton gegen den Random
+Forest an.
 
-Der Datensatz {download}`diamonds_DE.csv` enthält die Preise und Eigenschaften
-von Diamanten. Die Eigenschaften sind:
+Bei den meisten Teilen finden Sie einen Kontrollwert. Damit können Sie prüfen,
+ob Ihr Zwischenergebnis stimmt, bevor Sie weiterarbeiten. Die Kontrollwerte
+gelten nur für die angegebenen Werte von `random_state`.
 
-* Karat (Gewicht des Diamanten)
-* Schliff (Qualität: befriedigend, gut, sehr gut, erstklassig, ideal)
-* Farbe des Diamanten (von J (schlechteste) bis D (beste))
-* Reinheit - ein Maß für die Klarheit des Diamanten (I1 (schlechteste), SI2,
-  SI1, VS2, VS1, VVS2, VVS1, IF (beste))
-* Tiefe (Gesamttiefe in Prozent = z / Mittelwert (x, y) = 2 * z / (x + y))
-* Tafel (Breite der Oberseite des Diamanten im Verhältnis zur breitesten Stelle)
-* Preis (in US-Dollar)
-* x - Länge in mm
-* y - Breite in mm
-* z - Tiefe in mm
+Beide Datensätze stehen über das Download-Symbol rechts oben zur Verfügung.
+Speichern Sie sie in denselben Ordner wie dieses Jupyter Notebook.
 
-Bearbeiten Sie die folgenden Aufgaben. Vorab können Sie die folgenden Module
-importieren. Schreiben Sie Ihre Antworten als Kommentar oder in eine
-Markdown-Zelle. Lassen Sie das Jupyter Notebook am Ende noch einmal komplett
-ausführen, bevor Sie es abgeben.
+* `pinguine.csv`: Messungen an 344 Pinguinen aus der Antarktis, Spaltennamen
+  und Einträge ins Deutsche übersetzt (Quelle: [A. M. Horst, A. P. Hill, K. B.
+  Gorman, palmerpenguins](https://doi.org/10.5281/zenodo.3960218), Lizenz CC0)
+* `beton_DE.csv`: 1030 Laborversuche zur Druckfestigkeit von Beton,
+  Spaltennamen ins Deutsche übersetzt (Quelle: [I-C. Yeh, Concrete Compressive
+  Strength, UCI Machine Learning Repository](https://doi.org/10.24432/C5PK67),
+  Lizenz CC BY 4.0)
 
-```{code-cell}
-# import numpy as np
-# import pandas as pd
-# import plotly.express as px
-# import plotly.graph_objects as go
+## Projekt 11.1: Männchen oder Weibchen, die zweite Runde
 
-# from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-# from sklearn.linear_model import LinearRegression, LogisticRegression, Perceptron
-# from sklearn.model_selection import train_test_split, cross_validate, KFold, GridSearchCV
-# from sklearn.neural_network import MLPClassifier, MLPRegressor
-# from sklearn.preprocessing import PolynomialFeatures, MinMaxScaler, StandardScaler
-# from sklearn.svm  import SVC, SVR
-# from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
+Bei Pinguinen sehen Männchen und Weibchen fast gleich aus. Aus den Körpermaßen
+und der Art lässt sich das Geschlecht aber recht gut vorhersagen. Ein Random
+Forest bestimmt es bei gut 9 von 10 Pinguinen richtig. Schafft das ein
+neuronales Netz auch? Rechnen Sie mit etwa 40 Minuten.
 
-# pd.DataFrame.iteritems = pd.DataFrame.items
-```
-
-## Explorative Datenanalyse
-
-```{admonition} Import und Bereinigung der Daten
+```{admonition} Teil 1: Ein erstes neuronales Netz
 :class: tip
-Importieren Sie die Daten 'diamonds_DE.csv'. Verschaffen Sie sich einen
-Überblick und beantworten Sie folgende Fragen in einer Markdown-Zelle:
+Lesen Sie die Datei `pinguine.csv` mit der Spalte `Nr.` als Zeilenindex ein.
+Löschen Sie alle Zeilen, in denen mindestens ein Wert fehlt. Kodieren Sie die
+Art mit der One-Hot-Kodierung. Verwenden Sie als Eingabedaten die vier
+Körpermaße und die kodierte Art, als Zielgröße das Geschlecht. Legen Sie 20 %
+der Daten als Testdaten zur Seite, mit `random_state=0` und gleichem
+Verhältnis von Männchen und Weibchen in beiden Teilen.
 
-* Wie viele Diamanten enthält die Datei?
-* Wie viele Merkmale/Attribute/Eigenschaften/Features sind in den Daten enthalten?
-* Sind alle Einträge gültig? Wenn nein, wie viele Einträge sind nicht gültig?
-* Welchen Datentyp haben die einzelnen Attribute/Eigenschaften/Features?
+Trainieren Sie mit den unskalierten Daten ein neuronales Netz mit einer
+versteckten Schicht aus 10 Neuronen, mit `max_iter=2000` und `random_state=0`.
 
-Falls der Datensatz ungültige Werte aufweist oder Unstimmigkeiten enthält,
-bereinigen Sie ihn.
+1. Welche Accuracy erreicht das Netz auf den Trainings- und auf den
+   Testdaten? Ein Referenzmodell, das immer das häufigere Geschlecht
+   vorhersagt, erreicht auf den Testdaten 0.51. Wie schneidet das Netz im
+   Vergleich ab?
+2. Wie viele Parameter (Gewichte und Bias-Werte) muss das Netz lernen?
+   Vergleichen Sie mit der Anzahl der Trainingsdaten.
+
+Zur Kontrolle: Nach dem Löschen bleiben 333 Pinguine übrig.
 ```
 
-````{admonition} Lösung
-:class: tip
-:class: dropdown, dropdown
-```python
-daten = pd.read_csv('diamonds_DE.csv', skiprows=3)
-daten.info()
+```{code-cell} python
+# Code-Zelle
 ```
 
-```python
-daten.head()
-```
-
-Der Datensatz enthält 53940 Diamanten mit 11 Attributen/Eigenschaften. Alle
-Einträge sind gültige Einträge. Die Eigenschaften 'Unnamed: 0' und 'Preis' sind
-Integer. Die Eigenschaften 'Karat', 'Tiefe', 'Tafel', 'x', 'y' und 'z' sind
-Floats. Die Eigenschaften 'Schliff', 'Farbe' und 'Reinheit' sind Objekte.
-
-Der Datensatz enthält nur gültige Werte, aber sollte dennoch bereinigt werden,
-da die ersten fünf Zeilen des Datensatzes nahelegen, dass die Eigenschaft
-'Unnamed: 0' ein Index ist. Wir visualisieren diese Eigeschaft, um die Hypothese
-zu überprüfen.
-
-```python
-fig = px.scatter(daten, y = 'Unnamed: 0',
-                 title='Diamanten')
-fig.show()
-```
-
-Tatsächlich stimmen (zumindest visuell) der automatisch erzeugte Index des
-DataFrame-Objektes und die Werte von 'Unnamed: 0' überein. Die überflüssige
-Spalte wird gelöscht.
-
-```python
-daten = daten.drop(columns='Unnamed: 0')
-daten.info()
-```
-````
-
-```{admonition} Statistische Kennzahlen der numerischen Eigenschaften
-:class: tip
-* Ermitteln Sie von den numerischen Eigenschaften die statistischen Kennzahlen
-  und visualisieren Sie sie. Verwenden Sie beim Plot eine aussagefähige
-  Beschriftung.
-* Interpretieren Sie jede Eigenschaft anhand der statistischen Kennzahlen und
-  der Plots.
-* Bereinigen Sie bei Ungereimtheiten den Datensatz weiter.
-* Entfernen Sie Ausreißer.
-```
-
-````{admonition} Lösung
-:class: tip
-:class: dropdown, dropdown
-```python
-numerische_merkmale = ['Karat', 'Tiefe', 'Tafel', 'Preis', 'x', 'y', 'z']
-daten.describe()
-```
-
-```python
-fig = px.box(daten, y = numerische_merkmale,
-             title='Diamanten: numerische Eigenschaften',
-             labels={'variable': 'Eigenschaft', 'value': 'Wert'})
-fig.show()
-```
-
-Die Skalen der einzelnen Eigenschaften sind stark verschieden, so dass ein
-gemeinsamer Boxplot nicht möglich ist. Daher werden die Eigenschaften einzeln
-oder in vergleichbaren Gruppen sortiert.
-
-```python
-fig = px.box(daten, y = 'Karat',
-             title='Diamanten')
-fig.show()
-```
-
-75 % der Diamanten haben ein Karat und weniger, wobei der Median bei 0.7 Karat
-liegt. Das ist etwas niedriger als der Mittelwert von 0.8 Karat. Der höhere
-Mittelwert wird sicherlich bedingt durch die vielen Ausreißer nach oben ab 2 bis
-ca. 5 Karat.
-
-Als Nächstes werden Tiefe und Tafel untersucht.
-
-```python
-fig = px.box(daten, y = ['Tiefe', 'Tafel'],
-             title='Diamanten: numerische Eigenschaften',
-             labels={'variable': 'Eigenschaft', 'value': 'Größe'})
-fig.show()
-```
-
-50 % aller Diamanten haben eine Tiefe zwischen 61 % und 62 %. Der Median ist mit
-61.8 % mittig zwischen Q1 und Q3 und stimmt mit dem Mittelwert 61.7 % überein.
-Es gibt Ausreißer nach oben und unten.
-
-Bei der Breite ist der Median 57 näher am Q1-Wert 56 und und liegt auch etwas
-unterhalb des Mittelwertes von 57.4.
-
-```python
-fig = px.box(daten, y = ['x', 'y', 'z'],
-             title='Diamanten: numerische Eigeschaften',
-             labels={'variable': 'Eigenschaft', 'value': 'Wert'})
-fig.show()
-```
-
-Der Boxplot sowie die statistischen Kennzahlen der Eigenschaften x, y und z
-zeigen Ungereimtheiten. Bei allen drei Eigenschaften wird auch der Wert Null
-angenommen. Das ist unmöglich, daher müssen diese Diamanten aus dem Datensatz
-entfernt werden.
-
-```python
-daten[ daten['x'] == 0 ] 
-```
-
-```python
-daten[ daten['y'] == 0 ]
-```
-
-```python
-daten[ daten['z'] == 0 ]
-```
-
-Es ist mühsam, die Indizes (Zeilennummern) abzuschreiben. Daher benutzen wir das
-Attribut `.index`, um die Indizes direkt der drop()-Methode als Argument zu
-übergeben.
-
-```python
-zeilen = daten[ daten['x'] == 0 ].index
-daten = daten.drop(zeilen)
-
-zeilen = daten[ daten['y'] == 0 ].index
-daten = daten.drop(zeilen)
-
-zeilen = daten[ daten['z'] == 0 ].index
-daten = daten.drop(zeilen)
-
-daten.info()
-```
-
-Darüber hinaus gibt es bei der Größe in y-Richtung zwei deutliche Ausreißer mit
-31.8 mm und 58.9 mm. Auch bei der Größe in z-Richtung gibt es einen deutlichen
-Ausreißer nach oben mit z = 31.8 mm. Diese Diamanten werden ebenfalls entfernt.
-
-```python
-zeilen = daten[ daten['y'] > 31.0 ].index
-daten = daten.drop(zeilen)
-
-zeilen = daten[ daten['z'] > 31.0 ].index
-daten = daten.drop(zeilen)
-
-daten.info()
-```
-
-Somit sind es nur 53917 Einträge von ehemals 53940 Einträgen. Es wurden 23
-Diamanten entfernt.
-
-Zuletzt betrachten wir noch den Preis.
-
-```python
-fig = px.box(daten, y = 'Preis',
-             title='Diamanten: numerische Eigenschaften')
-fig.show()
-```
-
-Der Median von 2401 US-Dollar liegt nicht mittig zwischen Q1 und Q3 und ist
-deutlich niedriger als der Mittelwert von 3932 US-Dollar. Die Preise müssen sehr
-asymmetrisch verteilt sein.
-
-```python
-fig = px.histogram(daten['Preis'],
-                   title='Histogramm des Diamantenpreises',
-                   labels={'value':'Preis in US-Dollar', 'count': 'Anzahl'})
-fig.show()
-```
-
-Die Verteilung der Preise ist rechtsschief (linkssteil).
-````
-
-```{admonition} Statistische Kennzahlen (kategoriale Eigenschaften)
-:class: tip
-* Ermitteln Sie, wie häufig jeder Wert einer Kategorie in der jeweiligen Spalte
-  vorkommt.
-* Lassen Sie die Anzahl der Werte auch visualisieren. Beschriften Sie die
-  Diagramme mit einem aussagefähigen Titel.
-* Fassen Sie die Ergebnisse bzw. die Interpretation davon jeweils kurz zusammen
-  (in einer Markdown-Zelle).
-```
-
-````{admonition} Lösung
-:class: tip
-:class: dropdown, dropdown
-```python
-for kategorie in ['Schliff', 'Farbe', 'Reinheit']:
-    print(f'Eigenschaft {kategorie}: {daten[kategorie].unique()}')
-
-```
-
-```python
-daten['Schliff'].unique()
-daten['Schliff'].value_counts()
-```
-
-```python
-fig = px.bar(daten['Schliff'].value_counts(),
-             title='Schliff der Diamanten',
-             labels={'value': 'Anzahl', 'index': 'Qualität', 'variable':'Legende'})
-fig.show()
-```
-
-In dem Datensatz kommen überraschend viele Diamanten der Qualität ideal vor. Die
-Anzahl der Diamanten in den einzelnen Qualitätsstufen nimmt immer weiter ab.
-
-```python
-fig = px.bar(daten['Farbe'].value_counts(),
-             title='Farbe der Diamanten',
-             labels={'value': 'Anzahl', 'index': 'Farbname', 'variable':'Legende'})
-fig.show()
-```
-
-Am häufigsten kommt die Farbe G vor, am seltesten ist Farbe J.
-
-```python
-fig = px.bar(daten['Reinheit'].value_counts(),
-             title='Reinheit der Diamanten',
-             labels={'value': 'Anzahl', 'index': 'Reinheitskategorie', 'variable':'Legende'})
-fig.show()
-```
-
-I1 ist die schlechteste Reinheit und kommt auch am seltesten vor. IF ist die
-beste Reinheitskategorie und kommt am zweitseltesten vor. Die meisten Diamanten
-im Datensatz haben eine mittlere Reinheitsstufe SI1.
-````
-
-## ML-Modelle
-
-```{admonition} Regression (ohne neuronales Netz)
-:class: tip
-Ziel der Regressionsaufgabe ist es, den Preis der Diamanten zu prognostizieren.
-
-* Wählen Sie zwei Regressionsmodelle (kein neuronales Netz, das kommt später)
-  aus.
-* Wählen Sie für jedes der zwei Modelle eine oder mehrere Eigenschaften aus, die
-  Einfluss auf den Preis haben könnten. Begründen Sie Ihre Auswahl.
-* Adaptieren Sie die Daten jeweils passend zu den von Ihnen gewählten Modellen.
-* Falls notwendig, skalieren Sie die Daten.
-* Führen Sie einen Split der Daten in Trainings- und Testdaten durch.
-* Trainieren Sie jedes ML-Modell.
-* Bewerten Sie jedes ML-Modell mit den Trainingsdaten und den Testdaten.
-* Bewerten Sie abschließend: welches der zwei Modelle würden Sie empfehlen?
-  Begründen Sie Ihre Empfehlung.
-```
-
-````{admonition} Lösung
-:class: tip
-:class: dropdown, dropdown
-Wahl der Regressionsmodelle: lineare Regression und SVM.
-
-```python
-fig = px.scatter_matrix(daten.loc[:, ['Karat', 'Tiefe', 'Tafel', 'x', 'y', 'z', 'Preis']])
-fig.show()
-```
-
-Karat (Gewicht des Diamanten) scheint von der Größe (x, y und z) abzuhängen. Es
-ist zunächst kein linearer Zusammenhang zwischen Tiefe/Tafel und dem Preis
-erkennbar. Im Folgenden wird daher für die lineare Regression nur Karat als
-Input gewählt.
-
-```python
-selected_data = daten.loc[:, ['Karat']]
-
-scaler = StandardScaler()
-scaler.fit(selected_data)
-input_numerical = scaler.transform(selected_data)
-
-X_train, X_test, y_train, y_test = train_test_split(input_numerical, daten['Preis'], random_state=0)
-```
-
-```python
-modell_linear_regression = LinearRegression()
-modell_linear_regression.fit(X_train, y_train)
-
-r2_training = modell_linear_regression.score(X_train, y_train)
-r2_test = modell_linear_regression.score(X_test, y_test)
-
-print(f'R2-Score Trainingsdaten: {r2_training:.2f}')
-print(f'R2-Score Testdaten: {r2_test:.2f}')
-```
-
-Support Vector Machines beherrschen auch nichtlineare Zusammenhänge. Es werden
-daher alle Features verwendet.
-
-```python
-selected_data = daten.loc[:, ['Karat', 'Tiefe', 'Tafel', 'x', 'y', 'z']]
-
-scaler = StandardScaler()
-scaler.fit(selected_data)
-input_numerical = scaler.transform(selected_data)
-
-X_train, X_test, y_train, y_test = train_test_split(input_numerical, daten['Preis'], random_state=0)
-```
-
-```python
-modell_svr = SVR()
-modell_svr.fit(X_train, y_train)
-
-r2_training = modell_svr.score(X_train, y_train)
-r2_test = modell_svr.score(X_test, y_test)
-
-print(f'R2-Score Trainingsdaten: {r2_training:.2f}')
-print(f'R2-Score Testdaten: {r2_test:.2f}')
-```
-
-Zusammenfassung der R²-Scores für die Testdaten:
-
-lineare Regression: 0.85
-Support Vector Machines: 0.55
-
-Die lineare Regression erreicht auf den Testdaten einen besseren R²-Score als
-die SVM, daher ist dieses Modell zu bevorzugen.
-````
-
-```{admonition} Regression mit neuronalem Netz
-:class: tip
-* Trainieren Sie ein `MLPRegressor` mit den numerischen Eigenschaften (Karat,
-   Tiefe, Tafel, x, y, z).
-* Skalieren Sie die Daten mit `StandardScaler`.
-* Setzen Sie `max_iter=2000` und `random_state=0`, um konsistente Ergebnisse zu
-  erhalten.
-* Experimentieren Sie manuell mit verschiedenen Architekturen:
-   * `hidden_layer_sizes=(10,)`
-   * `hidden_layer_sizes=(20, 10)`
-   * `hidden_layer_sizes=(50, 25, 10)`
-* Notieren Sie für jede Architektur die R²-Scores für Trainings- und Testdaten.
-* Verwenden Sie dann Gittersuche, um systematisch die beste Architektur zu
-  finden. Testen Sie dabei:
-   * `hidden_layer_sizes`: [(10,), (20,), (10, 10), (20, 10)]
-   * `alpha`: [0.001, 0.01]
-* Vergleichen Sie das beste neuronale Netz mit der linearen Regression aus der
-  vorherigen Aufgabe.
-* Bewerten Sie: Wann lohnt sich der Einsatz eines neuronalen Netzes?
-```
-
-````{admonition} Lösung
+````{admonition} Lösung Teil 1
 :class: tip
 :class: dropdown
-
-**Datenvorbereitung**
-
 ```python
-# Auswahl der numerischen Eigenschaften
-selected_data = daten.loc[:, ['Karat', 'Tiefe', 'Tafel', 'x', 'y', 'z']]
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
 
-# Skalierung (wichtig für neuronale Netze!)
-scaler = StandardScaler()
-scaler.fit(selected_data)
-input_numerical = scaler.transform(selected_data)
+pinguine = pd.read_csv('pinguine.csv', index_col=0)
+pinguine = pinguine.dropna()
+print(f'Anzahl Pinguine: {len(pinguine)}')
 
-# Train-Test-Split
+# Daten ins richtige Format bringen
+pinguine_kodiert = pd.get_dummies(pinguine, columns=['Art'], dtype=int)
+X = pinguine_kodiert.drop(columns=['Insel', 'Geschlecht', 'Jahr'])
+y = pinguine_kodiert['Geschlecht']
+
 X_train, X_test, y_train, y_test = train_test_split(
-    input_numerical, daten['Preis'], random_state=0
-)
+    X, y, test_size=0.2, random_state=0, stratify=y)
+print(f'Trainingsdaten: {len(X_train)}, Merkmale: {X_train.shape[1]}')
+
+netz = MLPClassifier(hidden_layer_sizes=(10,), max_iter=2000, random_state=0)
+netz.fit(X_train, y_train)
+accuracy_training = netz.score(X_train, y_train)
+accuracy_test = netz.score(X_test, y_test)
+print(f'Accuracy Trainingsdaten: {accuracy_training:.3f}')
+print(f'Accuracy Testdaten: {accuracy_test:.3f}')
+```
+Ausgabe:
+```
+Anzahl Pinguine: 333
+Trainingsdaten: 266, Merkmale: 7
+Accuracy Trainingsdaten: 0.410
+Accuracy Testdaten: 0.433
+```
+1. Das Netz erreicht auf den Trainingsdaten 0.410 und auf den Testdaten 0.433.
+   Das ist schlechter als das Referenzmodell mit 0.51. Das Netz hat praktisch
+   nichts gelernt. Eine Konvergenzwarnung erscheint trotzdem nicht. Das
+   Training ist lange vor der Grenze von 2000 Iterationen stecken geblieben und
+   hat aufgehört.
+2. Das Netz hat 7 Eingaben (vier Körpermaße und drei Spalten für die Art), 10
+   Neuronen in der versteckten Schicht und ein Ausgabeneuron. Das ergibt
+   $7 \cdot 10 + 10 + 10 \cdot 1 + 1 = 91$ Parameter. Bei 266 Trainingsdaten
+   sind das nicht zu viele. An der Größe des Netzes liegt das schlechte
+   Ergebnis also nicht.
+````
+
+```{admonition} Teil 2: Daten standardisieren
+:class: tip
+Lassen Sie sich für die Eingabedaten der Trainingsdaten das Minimum und das
+Maximum jeder Spalte ausgeben. Was fällt Ihnen auf?
+
+Standardisieren Sie die Eingabedaten mit dem `StandardScaler`. Passen Sie ihn
+nur an die Trainingsdaten an und rechnen Sie damit Trainings- und Testdaten
+um. Trainieren Sie dasselbe Netz wie in Teil 1 noch einmal mit den
+standardisierten Daten.
+
+1. Welche Accuracy erreicht das Netz jetzt auf den Trainings- und auf den
+   Testdaten?
+2. Erklären Sie, warum das Standardisieren so viel bewirkt. Denken Sie dabei
+   an die gewichtete Summe, die jedes Neuron bildet.
+
+Zur Kontrolle: Auf den Trainingsdaten erreicht das Netz jetzt eine Accuracy von
+0.917.
 ```
 
-**Manuelle Experimente mit verschiedenen Architekturen**
-
-```python
-from sklearn.neural_network import MLPRegressor
-
-# Architektur 1: Eine Schicht mit 10 Neuronen
-modell_nn1 = MLPRegressor(hidden_layer_sizes=(10,), max_iter=2000, random_state=0)
-modell_nn1.fit(X_train, y_train)
-
-r2_training = modell_nn1.score(X_train, y_train)
-r2_test = modell_nn1.score(X_test, y_test)
-print('Architektur (10,):')
-print(f'  R2-Score Trainingsdaten: {r2_training:.2f}')
-print(f'  R2-Score Testdaten: {r2_test:.2f}')
+```{code-cell} python
+# Code-Zelle
 ```
 
-Mit `max_iter=2000` erscheint eine Konvergenz-Warnung. Wenn wir `max_iter`
-erhöhen (z.B. auf 10000), konvergiert der Algorithmus und liefert einen
-R²-Score von 0.88.
+````{admonition} Lösung Teil 2
+:class: tip
+:class: dropdown
+```python
+print(X_train.min())
+print(X_train.max())
+```
+Ausgabe:
+```
+Schnabellaenge (mm)      32.1
+Schnabeltiefe (mm)       13.1
+Flossenlaenge (mm)      172.0
+Koerpergewicht (g)     2700.0
+Art_Adeliepinguin         0.0
+Art_Eselspinguin          0.0
+Art_Zügelpinguin          0.0
+dtype: float64
+Schnabellaenge (mm)      59.6
+Schnabeltiefe (mm)       21.5
+Flossenlaenge (mm)      231.0
+Koerpergewicht (g)     6050.0
+Art_Adeliepinguin         1.0
+Art_Eselspinguin          1.0
+Art_Zügelpinguin          1.0
+dtype: float64
+```
+Die Merkmale liegen in sehr unterschiedlichen Größenordnungen. Das
+Körpergewicht liegt zwischen 2700 g und 6050 g, die kodierte Art nur bei 0 oder
+1.
 
 ```python
-# Architektur 2: Zwei Schichten mit 20 und 10 Neuronen
-modell_nn2 = MLPRegressor(hidden_layer_sizes=(20, 10), max_iter=2000, random_state=0)
-modell_nn2.fit(X_train, y_train)
+from sklearn.preprocessing import StandardScaler
 
-r2_training = modell_nn2.score(X_train, y_train)
-r2_test = modell_nn2.score(X_test, y_test)
-print('Architektur (20, 10):')
-print(f'  R2-Score Trainingsdaten: {r2_training:.2f}')
-print(f'  R2-Score Testdaten: {r2_test:.2f}')
+standardisierung = StandardScaler()
+standardisierung.fit(X_train)
+X_train_standardisiert = standardisierung.transform(X_train)
+X_test_standardisiert = standardisierung.transform(X_test)
+
+netz = MLPClassifier(hidden_layer_sizes=(10,), max_iter=2000, random_state=0)
+netz.fit(X_train_standardisiert, y_train)
+accuracy_training = netz.score(X_train_standardisiert, y_train)
+accuracy_test = netz.score(X_test_standardisiert, y_test)
+print(f'Accuracy Trainingsdaten: {accuracy_training:.3f}')
+print(f'Accuracy Testdaten: {accuracy_test:.3f}')
+```
+Ausgabe:
+```
+Accuracy Trainingsdaten: 0.917
+Accuracy Testdaten: 0.910
+```
+1. Mit den standardisierten Daten erreicht das Netz auf den Trainingsdaten
+   0.917 und auf den Testdaten 0.910. Es bestimmt das Geschlecht jetzt bei gut 9
+   von 10 Pinguinen richtig, genauso gut wie der Random Forest.
+2. Jedes Neuron bildet eine gewichtete Summe seiner Eingaben. Zu Beginn des
+   Trainings sind alle Gewichte kleine Zufallszahlen. Weil das Körpergewicht in
+   die Tausende geht, bestimmt es die gewichtete Summe fast allein. Die
+   Schnabelmaße und die Art gehen darin unter. Von diesem Start aus findet das
+   iterative Verfahren keine guten Gewichte. Nach dem Standardisieren liegen
+   alle Merkmale in derselben Größenordnung, und jedes Merkmal fließt von
+   Anfang an spürbar in die gewichtete Summe ein.
+````
+
+```{admonition} Teil 3: Gittersuche
+:class: tip
+Suchen Sie jetzt mit einer Gittersuche auf den standardisierten
+Trainingsdaten eine bessere Konfiguration. Verwenden Sie fünf Folds, mischen
+Sie die Daten vorher und sorgen Sie dafür, dass das Verhältnis der
+Geschlechter in jedem Fold erhalten bleibt. Setzen Sie bei der Aufteilung
+`random_state=0`. Das Basismodell erhält `max_iter=2000` und `random_state=0`.
+
+Durchsuchen Sie diese Architekturen: eine versteckte Schicht mit 5, mit 10 oder
+mit 50 Neuronen sowie zwei versteckte Schichten mit je 10 Neuronen. Kombinieren
+Sie sie mit den Regularisierungsstärken 0.0001, 0.01 und 1.
+
+1. Welche Kombination ist am besten, und welchen Validierungsscore erreicht
+   sie?
+2. Bewerten Sie das beste Netz mit den Testdaten. Vergleichen Sie mit dem Netz
+   aus Teil 2. Was hat bei diesem Datensatz mehr gebracht, das Standardisieren
+   oder die Gittersuche?
+
+Zur Kontrolle: Der beste Validierungsscore beträgt 0.906.
 ```
 
-Ein R²-Score von 0.88 auf Trainings- und Testdaten ist ein gutes Ergebnis.
-Dabei mussten wir die Anzahl der Iterationen nicht hochsetzen und der
-Algorithmus berechnete die Parameter des neuronalen Netzes deutlich schneller
-(ca. 15 s) als bei Fall 1 (ca. 1 min 30 s).
-
-```python
-# Architektur 3: Drei Schichten mit 50, 25 und 10 Neuronen
-modell_nn3 = MLPRegressor(hidden_layer_sizes=(50, 25, 10), max_iter=2000, random_state=0)
-modell_nn3.fit(X_train, y_train)
-
-r2_training = modell_nn3.score(X_train, y_train)
-r2_test = modell_nn3.score(X_test, y_test)
-print('Architektur (50, 25, 10):')
-print(f'  R2-Score Trainingsdaten: {r2_training:.2f}')
-print(f'  R2-Score Testdaten: {r2_test:.2f}')
+```{code-cell} python
+# Code-Zelle
 ```
 
-Erneut erhalten wir auf Trainings- und Testdaten einen R²-Score von 0.88. Die
-Rechenzeit ist vergleichbar mit Fall 2 und liegt bei ca. 20 s. Eine Erhöhung
-der maximalen Anzahl von Iterationen ist nicht notwendig.
-
-**Systematische Optimierung mit Gittersuche**
-
+````{admonition} Lösung Teil 3
+:class: tip
+:class: dropdown
 ```python
-from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
 
-# Definition des Suchraums
-gitter = {
-    'hidden_layer_sizes': [(10,), (20,), (10, 10), (20, 10)],
-    'alpha': [0.001, 0.01]  # Regularisierung
+kfold = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+
+parameter_gitter = {
+    'hidden_layer_sizes': [(5,), (10,), (50,), (10, 10)],
+    'alpha': [0.0001, 0.01, 1]
 }
 
-# Basismodell
-basismodell = MLPRegressor(max_iter=2000, random_state=0)
+basismodell = MLPClassifier(max_iter=2000, random_state=0)
+gittersuche = GridSearchCV(basismodell, param_grid=parameter_gitter, cv=kfold)
+gittersuche.fit(X_train_standardisiert, y_train)
+print(gittersuche.best_params_)
+print(f'Bester Validierungsscore: {gittersuche.best_score_:.3f}')
 
-# Gittersuche mit 5-facher Kreuzvalidierung
-# Hinweis: Die Gittersuche kann je nach Computer mehr als 15 Minuten dauern,
-# da 8 Konfigurationen mit jeweils 5-facher Kreuzvalidierung getestet werden.
-gittersuche = GridSearchCV(
-    estimator=basismodell,
-    param_grid=gitter,
-    cv=5,
-    verbose=1  # Zeigt Fortschritt
-)
+accuracy_test = gittersuche.score(X_test_standardisiert, y_test)
+print(f'Accuracy Testdaten: {accuracy_test:.3f}')
+```
+Ausgabe:
+```
+{'alpha': 1, 'hidden_layer_sizes': (10, 10)}
+Bester Validierungsscore: 0.906
+Accuracy Testdaten: 0.910
+```
+1. Am besten schneidet das Netz mit zwei versteckten Schichten aus je 10
+   Neuronen und der Regularisierungsstärke 1 ab. Es erreicht einen
+   Validierungsscore von 0.906.
+2. Auf den Testdaten erreicht das beste Netz 0.910, genau so viel wie das Netz
+   aus Teil 2. Das Standardisieren hat die Accuracy auf den Testdaten von
+   0.433 auf 0.910 gehoben, die Gittersuche danach nichts mehr. Bei diesem
+   Datensatz kommt es also viel mehr auf skalierte Daten an als auf die genaue
+   Architektur.
+````
 
-print('Starte Gittersuche...')
-gittersuche.fit(X_train, y_train)
+## Projekt 11.2: Beton, die vierte Runde
 
-# Beste Parameter
-print('Ergebnisse der Gittersuche:')
-print(f'   beste Architektur: {gittersuche.best_params_["hidden_layer_sizes"]}')
-print(f'   bester Alpha-Wert: {gittersuche.best_params_["alpha"]}')
-print(f'   Bester Validierungsscore: {gittersuche.best_score_:.2f}')
+Für die Druckfestigkeit von Beton haben wir schon viele Modelle trainiert. Am
+besten schnitten bisher der Random Forest und XGBoost ab, beide mit einem
+R²-Score von 0.93 auf den Testdaten. Jetzt tritt ein neuronales Netz gegen
+sie an. Rechnen Sie mit etwa 30 Minuten.
 
-# Test auf ungesehenen Daten
-bestes_modell = gittersuche.best_estimator_
-r2_test = bestes_modell.score(X_test, y_test)
-print(f'R2-Score Testdaten: {r2_test:.2f}')
+```{admonition} Teil 1: Neuronales Netz für die Regression
+:class: tip
+Lesen Sie die Datei `beton_DE.csv` mit der Spalte `Nr.` als Zeilenindex ein und
+teilen Sie die Daten mit 20 % Testdaten und `random_state=0` auf. Verwenden Sie
+die sieben Bestandteile und das Alter als Merkmale, die Druckfestigkeit als
+Zielgröße.
+
+Für Regressionsaufgaben gibt es den `MLPRegressor`. Er wird ebenfalls aus
+`sklearn.neural_network` importiert und genauso verwendet wie der
+`MLPClassifier`. Die Methode `.score()` liefert den R²-Score.
+
+Trainieren Sie zwei neuronale Netze mit den voreingestellten Werten,
+`max_iter=2000` und `random_state=0`. Das erste Netz erhält die Rohdaten, das
+zweite die standardisierten Daten.
+
+1. Vergleichen Sie die R²-Scores beider Netze auf den Trainings- und
+   Testdaten.
+2. Beim Random Forest haben wir die Betondaten nie skaliert. Warum war das dort
+   nicht nötig?
+
+Zur Kontrolle: Das Netz mit den Rohdaten erreicht auf den Trainingsdaten einen
+R²-Score von 0.76.
 ```
 
-**Vergleich mit linearer Regression**
+```{code-cell} python
+# Code-Zelle
+```
 
-Aus der vorherigen Aufgabe:
-- Lineare Regression (nur Karat): R²-Score Testdaten = 0.85
-- Support Vector Machine (alle Features): R²-Score Testdaten = 0.55
+````{admonition} Lösung Teil 1
+:class: tip
+:class: dropdown
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPRegressor
+from sklearn.preprocessing import StandardScaler
 
-Neuronales Netz (alle numerischen Features): R²-Score Testdaten = 0.88
+beton = pd.read_csv('beton_DE.csv', index_col=0)
+beton_train, beton_test = train_test_split(beton, test_size=0.2, random_state=0)
 
-Das neuronale Netz erreicht mit allen Features den besten R²-Score!
+merkmale = ['Zement (kg/m3)', 'Huettensand (kg/m3)', 'Flugasche (kg/m3)',
+            'Wasser (kg/m3)', 'Fliessmittel (kg/m3)',
+            'Grobzuschlag (kg/m3)', 'Feinzuschlag (kg/m3)', 'Alter (Tage)']
+X_beton_train = beton_train[merkmale]
+X_beton_test = beton_test[merkmale]
+y_beton_train = beton_train['Druckfestigkeit (MPa)']
+y_beton_test = beton_test['Druckfestigkeit (MPa)']
 
-**Interpretation und Bewertung**
+# Netz mit Rohdaten
+netz_roh = MLPRegressor(max_iter=2000, random_state=0)
+netz_roh.fit(X_beton_train, y_beton_train)
+r2_training = netz_roh.score(X_beton_train, y_beton_train)
+r2_test = netz_roh.score(X_beton_test, y_beton_test)
+print(f'Rohdaten: Training {r2_training:.2f}, Test {r2_test:.2f}')
 
-Das neuronale Netz kann die komplexen nichtlinearen Zusammenhänge zwischen den
-Eigenschaften (Karat, Abmessungen, Tiefe, Tafel) und dem Preis etwas besser
-erfassen als die lineare Regression. Das neuronale Netz verbessert den R²-Score
-auf den Testdaten von 0.85 auf 0.88.
+# Netz mit standardisierten Daten
+standardisierung_beton = StandardScaler()
+standardisierung_beton.fit(X_beton_train)
+X_beton_train_standardisiert = standardisierung_beton.transform(X_beton_train)
+X_beton_test_standardisiert = standardisierung_beton.transform(X_beton_test)
 
-Wann lohnt sich der Einsatz eines neuronalen Netzes?
+netz_standardisiert = MLPRegressor(max_iter=2000, random_state=0)
+netz_standardisiert.fit(X_beton_train_standardisiert, y_beton_train)
+r2_training = netz_standardisiert.score(X_beton_train_standardisiert, y_beton_train)
+r2_test = netz_standardisiert.score(X_beton_test_standardisiert, y_beton_test)
+print(f'Standardisiert: Training {r2_training:.2f}, Test {r2_test:.2f}')
+```
+Ausgabe:
+```
+Rohdaten: Training 0.76, Test 0.72
+Standardisiert: Training 0.93, Test 0.88
+```
+1. Mit den Rohdaten erreicht das Netz auf den Testdaten nur einen R²-Score von
+   0.72. Mit den standardisierten Daten sind es 0.88. Auch hier lohnt sich das
+   Standardisieren deutlich. Zement und Zuschläge liegen bei mehreren hundert
+   bis über 1000 kg/m³, das Alter zwischen 1 und 365 Tagen, das Fließmittel
+   dagegen nur zwischen 0 und gut 30 kg/m³.
+2. Ein Entscheidungsbaum stellt immer nur eine Frage zu einem einzelnen
+   Merkmal, zum Beispiel ob das Alter größer als 21 Tage ist. Rechnen wir das
+   Alter um, verschiebt sich nur die Schwelle der Frage. Die Datenpunkte werden
+   genauso aufgeteilt wie vorher. Deshalb ist es Bäumen und damit auch dem
+   Random Forest egal, ob die Daten skaliert sind.
+````
 
-Pro neuronales Netz:
-- Bei komplexen, nichtlinearen Zusammenhängen
-- Wenn ausreichend Daten vorhanden sind (hier: >50.000 Datenpunkte)
-- Wenn höchste Prognosequalität wichtig ist
-- Wenn Rechenzeit keine große Rolle spielt
+```{admonition} Teil 2: Gittersuche und Modellwahl
+:class: tip
+Suchen Sie mit einer Gittersuche auf den standardisierten Trainingsdaten eine
+gute Konfiguration. Verwenden Sie fünf Folds, mischen Sie die Daten vorher und
+setzen Sie bei der Aufteilung `random_state=0`. Das Basismodell erhält
+`max_iter=5000` und `random_state=0`.
 
-Contra neuronales Netz:
-- Training dauert länger als bei linearer Regression
-- Schwieriger zu interpretieren ("Black Box")
-- Architektur muss aufwändig optimiert werden
-- Bei kleinen Datenmengen (<1000 Punkte) oft Overfitting
+Durchsuchen Sie diese Architekturen: eine versteckte Schicht mit 10 oder mit 50
+Neuronen sowie zwei versteckte Schichten mit 50 und 50 oder mit 100 und 50
+Neuronen. Kombinieren Sie sie mit den Regularisierungsstärken 0.0001 und 1.
 
-Fazit: Für diesen Datensatz ist das neuronale Netz die beste Wahl. Allerdings
-ist der Vorteil gegenüber der linearen Regression (0.88 vs 0.85) relativ gering.
-In der Praxis müsste abgewogen werden, ob der Mehraufwand (längere Rechenzeit,
-schwierigere Interpretation, aufwändige Architektur-Optimierung) den geringen
-Gewinn an Prognosequalität rechtfertigt.
+1. Welche Kombination ist am besten, und welchen Validierungsscore erreicht
+   sie?
+2. Ein Random Forest mit den voreingestellten Werten und `random_state=0`
+   erreicht mit derselben Fold-Aufteilung einen mittleren Validierungsscore von
+   0.897, bei einer Standardabweichung von 0.022. Welches Modell würden Sie dem
+   Betonwerk empfehlen? Begründen Sie.
+3. Wann lohnt sich ein neuronales Netz? Ziehen Sie ein Fazit aus beiden
+   Projekten.
+
+Zur Kontrolle: Der beste Validierungsscore beträgt 0.898. Die Gittersuche
+dauert etwa eine Minute.
+```
+
+```{code-cell} python
+# Code-Zelle
+```
+
+````{admonition} Lösung Teil 2
+:class: tip
+:class: dropdown
+```python
+from sklearn.model_selection import KFold, GridSearchCV
+
+kfold_beton = KFold(n_splits=5, shuffle=True, random_state=0)
+
+parameter_gitter_beton = {
+    'hidden_layer_sizes': [(10,), (50,), (50, 50), (100, 50)],
+    'alpha': [0.0001, 1]
+}
+
+basismodell_beton = MLPRegressor(max_iter=5000, random_state=0)
+gittersuche_beton = GridSearchCV(basismodell_beton, param_grid=parameter_gitter_beton, cv=kfold_beton)
+gittersuche_beton.fit(X_beton_train_standardisiert, y_beton_train)
+print(gittersuche_beton.best_params_)
+print(f'Bester Validierungsscore: {gittersuche_beton.best_score_:.3f}')
+```
+Ausgabe:
+```
+{'alpha': 0.0001, 'hidden_layer_sizes': (50,)}
+Bester Validierungsscore: 0.898
+```
+1. Am besten schneidet das Netz mit einer versteckten Schicht aus 50 Neuronen
+   und der Regularisierungsstärke 0.0001 ab. Es erreicht einen
+   Validierungsscore von 0.898.
+2. Das Netz und der Random Forest liegen mit 0.898 und 0.897 gleichauf. Der
+   Unterschied von 0.001 ist viel kleiner als die Standardabweichung von
+   0.022. Wir würden den Random Forest empfehlen. Er braucht keine skalierten
+   Daten, kommt ohne Gittersuche aus und ist schneller trainiert. Auf den
+   Testdaten erreicht er einen R²-Score von 0.93.
+3. In beiden Projekten war das neuronale Netz nach dem Standardisieren und
+   einer Gittersuche nur so gut wie der Random Forest. Bei Tabellen mit einigen
+   hundert oder tausend Datenpunkten sind Random Forests oft genauso gut und
+   viel einfacher zu handhaben. Neuronale Netze lohnen sich vor allem, wenn
+   sehr viele Daten vorliegen oder die Daten keine Tabellen sind, sondern zum
+   Beispiel Bilder, Messsignale oder Texte. Dann
+   lassen sich mit ihnen Aufgaben lösen, bei denen andere Modelle an ihre
+   Grenzen kommen.
 ````
