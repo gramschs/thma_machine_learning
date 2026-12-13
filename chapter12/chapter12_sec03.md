@@ -4,6 +4,8 @@ kernelspec:
   language: python
   name: python3
 downloads:
+  - file: ../notebooks/chapter12/chapter12_sec03.ipynb
+    title: chapter12_sec03.ipynb
   - file: spindel_verlauf.csv
     title: spindel_verlauf.csv
   - file: 3ddruck_luefter_verlauf.csv
@@ -571,4 +573,4 @@ Entscheidungsbäume, lineare Regression, Random Forests, XGBoost und neuronale
 Netze trainiert und mit Kreuzvalidierung und passenden Gütemaßen bewertet. Zum
 Schluss haben wir mit Zeitreihen eine Art von Daten kennengelernt, die im
 Maschinenbau besonders häufig vorkommt. In den Übungen zu diesem Kapitel wenden
-wir die Methoden zur Zustandsüberwachung auf weitere Maschinen an.
+wir die Methoden zur Zustandsüberwachung auf eine weitere Maschine an.

@@ -4,6 +4,8 @@ kernelspec:
   language: python
   name: python3
 downloads:
+  - file: ../notebooks/chapter12/chapter12_sec02.ipynb
+    title: chapter12_sec02.ipynb
   - file: spindel_schwingung.csv
     title: spindel_schwingung.csv
   - file: spindel_zustand.csv

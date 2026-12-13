@@ -4,6 +4,8 @@ kernelspec:
   language: python
   name: python3
 downloads:
+  - file: ../notebooks/chapter12/chapter12_sec01.ipynb
+    title: chapter12_sec01.ipynb
   - file: spindel_temperatur.csv
     title: spindel_temperatur.csv
   - file: 3ddruck_stromverbrauch.csv
